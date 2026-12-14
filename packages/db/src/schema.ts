@@ -15,7 +15,7 @@ import {
   timestamp,
   uniqueIndex,
 } from "drizzle-orm/pg-core"
-import type { Candidate, Condition, Decision, Runner, RunStatus, ScanStatus, SlotBox, SlotCues } from "./constants"
+import type { AlertKind, Candidate, Condition, Decision, Runner, RuleKind, RunStatus, ScanStatus, SlotBox, SlotCues } from "./constants"
 
 const usd = (name: string) => numeric(name, { precision: 10, scale: 2, mode: "number" })
 
@@ -85,9 +85,67 @@ const watchlist = pgTable(
       .references(() => cards.id),
     variant: text("variant").notNull(),
     note: text("note"),
+    addedAt: timestamp("added_at", { withTimezone: true }).notNull().defaultNow(),
+    addedUsd: usd("added_usd"),
   },
   (t) => [primaryKey({ columns: [t.cardId, t.variant] })],
 )
+
+// A price target on one card and variant, owned or watched. One rule per direction.
+const alertRules = pgTable(
+  "alert_rules",
+  {
+    id: serial("id").primaryKey(),
+    cardId: text("card_id")
+      .notNull()
+      .references(() => cards.id),
+    variant: text("variant").notNull(),
+    kind: text("kind").$type<RuleKind>().notNull(),
+    thresholdUsd: usd("threshold_usd").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("alert_rules_card_kind").on(t.cardId, t.variant, t.kind), check("alert_rules_kind", sql`${t.kind} in ('above', 'below')`)],
+)
+
+// What a nightly run found worth telling you. The unique index makes a rerun or takeover of the same night add nothing.
+const alertEvents = pgTable(
+  "alert_events",
+  {
+    id: serial("id").primaryKey(),
+    kind: text("kind").$type<AlertKind>().notNull(),
+    runDate: date("run_date", { mode: "string" }).notNull(),
+    cardId: text("card_id").references(() => cards.id),
+    variant: text("variant"),
+    setId: text("set_id").references(() => sets.id),
+    priceUsd: usd("price_usd"),
+    previousUsd: usd("previous_usd"),
+    thresholdUsd: usd("threshold_usd"),
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("alert_events_once").on(t.kind, sql`coalesce(${t.cardId}, '')`, sql`coalesce(${t.variant}, '')`, sql`coalesce(${t.setId}, '')`, t.runDate),
+    index("alert_events_unseen").on(t.seenAt),
+  ],
+)
+
+// A browser or phone that asked for alert notifications. Removed when the push service says it is gone.
+const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  device: text("device"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+})
+
+// Small app-wide settings edited on the Settings page, one JSON value per key.
+const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+})
 
 const priceSnapshots = pgTable(
   "price_snapshots",
@@ -175,9 +233,18 @@ const scanResults = pgTable(
   ],
 )
 
+// One row per nightly run date: what the collection was worth that night, at market price.
+const valueSnapshots = pgTable("value_snapshots", {
+  date: date("date", { mode: "string" }).primaryKey(),
+  totalCents: integer("total_cents").notNull(),
+  pricedCopies: integer("priced_copies").notNull(),
+  unpricedCopies: integer("unpriced_copies").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+})
+
 const loginFailures = pgTable("login_failures", {
   id: serial("id").primaryKey(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 })
 
-export { cards, collectionItems, jobRuns, loginFailures, priceSnapshots, scanResults, scans, sets, watchlist }
+export { alertEvents, alertRules, appSettings, cards, collectionItems, jobRuns, loginFailures, priceSnapshots, pushSubscriptions, scanResults, scans, sets, valueSnapshots, watchlist }

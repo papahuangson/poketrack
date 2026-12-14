@@ -13,9 +13,15 @@ type ScanStatus = (typeof SCAN_STATUSES)[number]
 const DECISIONS = ["pending", "confirmed", "rejected"] as const
 type Decision = (typeof DECISIONS)[number]
 
+const RULE_KINDS = ["above", "below"] as const
+type RuleKind = (typeof RULE_KINDS)[number]
+
+const ALERT_KINDS = ["above", "below", "move", "new_set"] as const
+type AlertKind = (typeof ALERT_KINDS)[number]
+
 type SlotCues = { holo: boolean; reverse: boolean; firstEdition: boolean }
 type SlotBox = { x: number; y: number; w: number; h: number }
 type Candidate = { cardId: string; score: number; via: "code" | "total" | "name" }
 
-export { CONDITIONS, DECISIONS, RUNNERS, RUN_STATUSES, SCAN_STATUSES }
-export type { Candidate, Condition, Decision, Runner, RunStatus, ScanStatus, SlotBox, SlotCues }
+export { ALERT_KINDS, CONDITIONS, RULE_KINDS, DECISIONS, RUNNERS, RUN_STATUSES, SCAN_STATUSES }
+export type { AlertKind, Candidate, Condition, Decision, Runner, RuleKind, RunStatus, ScanStatus, SlotBox, SlotCues }

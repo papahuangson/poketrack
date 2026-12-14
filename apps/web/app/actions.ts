@@ -16,6 +16,7 @@ async function run(work: () => Promise<void>): Promise<ActionResult> {
     throw error
   }
   revalidatePath("/")
+  revalidatePath("/collection")
   return { ok: true }
 }
 

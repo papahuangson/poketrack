@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { SESSION_COOKIE, sessionEnv, verifySession } from "./lib/session"
 
-const OPEN_PATHS = ["/login", "/api/cron/nightly"]
+const OPEN_PATHS = ["/login", "/api/cron/nightly", "/api/cron/notify"]
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname, search } = request.nextUrl
@@ -16,6 +16,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|icon.svg|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|icon.svg|favicon.ico|manifest.webmanifest|sw.js).*)"],
 }
 

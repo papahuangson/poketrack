@@ -23,6 +23,7 @@ async function run(work: () => Promise<unknown>): Promise<ActionResult> {
   }
   revalidatePath("/binders")
   revalidatePath("/")
+  revalidatePath("/collection")
   return { ok: true }
 }
 

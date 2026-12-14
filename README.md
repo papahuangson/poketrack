@@ -115,6 +115,51 @@ On your phone, open the app, sign in with the passcode, and tap **Scan a page**.
 
 The binder view adds one database migration (`scan_results.removed_at`). Run `pnpm db:migrate` before deploying it.
 
+## Today
+
+**Today** (`/`) is the home page. The card list moved to **Collection** (`/collection`).
+
+- The overnight bar says which runner last updated prices, when, how many cards are priced and unpriced, and whether a scan is waiting for review.
+- **Collection value** shows the total and a chart of the nightly totals over 7 days, 30 days, 90 days or a year. Each nightly run saves that night's total in `value_snapshots`, so the chart starts on the first night after this shipped. There is no backfill.
+- **You paid** and **Gain on paper** cover only cards that have both a paid price and a market price.
+- **Movers this week** ranks owned cards by how much their price moved over 7 days, times the copies you own.
+- **Tidy up** lists scans to review, cards with no price, cards not on a page yet, and spare copies.
+
+Today adds one migration (`value_snapshots`). Run `pnpm db:migrate` against Neon `main` before deploying, then update the NAS (`docker compose pull && docker compose up -d`) so its nightly run saves the total. Until it does, the Vercel backup run saves it only on nights it takes over.
+
+## Watchlist and alerts
+
+**Watchlist** lists cards you want, whether you own them or not. They are priced every night like owned cards.
+
+- Search any card, pick its variant, and optionally set an **Under** price, an **Over** price, or both. Change or clear them on each row.
+- After prices land, the nightly run checks alerts. A target fires on the night the price crosses it, not every night it stays past it.
+- The built-in **big-move** alert fires when a card you own, worth at least $20, moves 5% or more overnight. Change both numbers under **Settings → Alerts**.
+- A **new set** in the catalog is an alert too, with a count of its cards that reprint cards you own.
+- New alerts show on **Today** until you tap **Mark all read**. The last 30 are on the Settings page.
+
+This adds one migration (`alert_rules`, `alert_events`, `app_settings`, and two `watchlist` columns). Migrate and update the NAS as for Today.
+
+## Alert email and push
+
+New alerts go out once a morning as one digest. `/api/cron/notify` runs at 13:00 UTC (7:00 AM Central in winter, 8:00 AM in summer), after both nightly runners. It sends each alert once, and only alerts from the last 3 days, so turning a channel on later doesn't replay old ones. If every channel fails, the alerts wait for the next morning.
+
+Both channels are optional and set on Vercel (Production):
+
+- **Email** uses [Resend](https://resend.com). Set `RESEND_API_KEY` and `ALERT_EMAIL_TO`. Without a verified domain, leave `ALERT_EMAIL_FROM` empty. Resend's test sender then delivers only to the address your Resend account uses.
+- **Push** needs a VAPID key pair. Run `npx web-push generate-vapid-keys` once and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (for example `mailto:you@example.com`). Then open **Settings → Alerts** on each device and tap **Turn on for this device**. On an iPhone, first add Poketrack to the Home Screen with Share → Add to Home Screen and open it from there.
+- Set `APP_URL` to the production address so emails link back to the app.
+
+**Send a test** on the Settings page tries both channels right away. This adds one migration (`push_subscriptions`).
+
+## Card pages
+
+Every card has a page at `/cards/<card id>`, owned or not. Open one from a card name on Today, Collection, Watchlist or an alert, or with **Full page** in a binder card's panel.
+
+- The price, its change over the week, the Cardmarket trend, and a 90-day chart with a dashed line at what you paid.
+- Each copy, with what you paid and the gain, and where it is. Tap a place to open it in its binder, where **Edit** and **Remove** live.
+- **Watch** and **Tell me when**, per variant. Switch variants with the buttons under the name.
+- A card with no price history at all fetches today's price the first time its page opens.
+
 ## Done check for Phase 2
 
 Scan 3 real binder pages, including one with holo cards in sleeves. Each page should need **2 or fewer corrections**: a pocket where you picked a different card, rejected a card that was there, or had to search for it.

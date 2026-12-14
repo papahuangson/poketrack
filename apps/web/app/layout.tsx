@@ -17,12 +17,18 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link href="/" className="font-display text-xl font-semibold tracking-tight no-underline">
               Poketrack
             </Link>
-            <nav aria-label="Main" className="flex gap-6 text-sm">
+            <nav aria-label="Main" className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
               <Link href="/" className="no-underline underline-offset-4 hover:underline">
+                Today
+              </Link>
+              <Link href="/collection" className="no-underline underline-offset-4 hover:underline">
                 Collection
               </Link>
               <Link href="/binders" className="no-underline underline-offset-4 hover:underline">
                 Binders
+              </Link>
+              <Link href="/watchlist" className="no-underline underline-offset-4 hover:underline">
+                Watchlist
               </Link>
               <Link href="/scans" className="no-underline underline-offset-4 hover:underline">
                 Scans

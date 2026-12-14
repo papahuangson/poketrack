@@ -55,7 +55,9 @@ function CollectionList({ rows, filtered, renderMenu }: Props) {
             <span className="row-span-2 aspect-[63/88] w-12 rounded-[3px] bg-paper sm:row-span-1" />
           )}
           <div className="min-w-0">
-            <p className="truncate font-semibold">{row.name}</p>
+            <a href={`/cards/${encodeURIComponent(row.cardId)}?variant=${encodeURIComponent(row.variant)}`} className="block truncate font-semibold no-underline hover:underline">
+              {row.name}
+            </a>
             <p className="truncate text-sm text-ink-soft">
               {row.setName}, {row.number}/{row.printedTotal}
             </p>
