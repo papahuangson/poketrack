@@ -121,6 +121,9 @@ function CardPanel({ detail, closeHref }: Props) {
               ) : null}
             </dl>
             <Price price={detail.price} />
+            <a href={`/cards/${encodeURIComponent(detail.cardId)}?variant=${encodeURIComponent(detail.variant)}`} className="inline-block text-sm font-semibold">
+              Full page, price chart and alerts
+            </a>
           </div>
         </div>
 

@@ -21,9 +21,9 @@ function MoversList({ movers }: { movers: Mover[] }) {
                 <span className="aspect-[63/88] w-[34px] rounded-[3px] bg-paper" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">
+                <a href={`/cards/${encodeURIComponent(m.cardId)}?variant=${encodeURIComponent(m.variant)}`} className="block truncate font-semibold no-underline hover:underline">
                   {m.name} {m.number}/{m.printedTotal}
-                </p>
+                </a>
                 <p className="truncate text-xs text-ink-soft">
                   {m.setName} · {variantLabel(m.variant)}
                   {m.copies > 1 ? ` · ×${m.copies}` : ""}

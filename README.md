@@ -139,6 +139,15 @@ Today adds one migration (`value_snapshots`). Run `pnpm db:migrate` against Neon
 
 This adds one migration (`alert_rules`, `alert_events`, `app_settings`, and two `watchlist` columns). Migrate and update the NAS as for Today.
 
+## Card pages
+
+Every card has a page at `/cards/<card id>`, owned or not. Open one from a card name on Today, Collection, Watchlist or an alert, or with **Full page** in a binder card's panel.
+
+- The price, its change over the week, the Cardmarket trend, and a 90-day chart with a dashed line at what you paid.
+- Each copy, with what you paid and the gain, and where it is. Tap a place to open it in its binder, where **Edit** and **Remove** live.
+- **Watch** and **Tell me when**, per variant. Switch variants with the buttons under the name.
+- A card with no price history at all fetches today's price the first time its page opens.
+
 ## Done check for Phase 2
 
 Scan 3 real binder pages, including one with holo cards in sleeves. Each page should need **2 or fewer corrections**: a pocket where you picked a different card, rejected a card that was there, or had to search for it.
