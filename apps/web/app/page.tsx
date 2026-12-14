@@ -1,42 +1,47 @@
-import { AddCard } from "@/components/collection/add-card"
-import { CollectionList } from "@/components/collection/collection-list"
-import { Filters } from "@/components/collection/filters"
-import { RowMenu } from "@/components/collection/row-menu"
-import { TotalHeader } from "@/components/collection/total-header"
-import { collectionFilterOptions, collectionTotals, listCollection } from "@/lib/collection"
+import { MoversList } from "@/components/today/movers-list"
+import { OvernightBar } from "@/components/today/overnight-bar"
+import { TidyUpList } from "@/components/today/tidy-up"
+import { ValueCard } from "@/components/today/value-card"
+import { collectionTotals, listCollection } from "@/lib/collection"
 import { getDb } from "@/lib/db"
-import { parseFilters } from "@/lib/params"
-import { addedNote } from "@/lib/scan-history"
+import { costBasis, movers, overnight, parseRange, tidyUp, valueHistory } from "@/lib/today"
 
 export const dynamic = "force-dynamic"
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 
-export default async function CollectionPage({ searchParams }: Props) {
+export default async function TodayPage({ searchParams }: Props) {
   const db = getDb()
-  const [raw, totals, options] = await Promise.all([searchParams, collectionTotals(db), collectionFilterOptions(db)])
-  const filters = parseFilters(raw, { setIds: options.sets.map((set) => set.id), variants: options.variants })
-  const rows = await listCollection(db, filters)
-  const filtered = Boolean(filters.setId || filters.variant || filters.condition)
-  const scanned = typeof raw.scanned === "string" && /^\d+$/.test(raw.scanned) ? await addedNote(db, Number(raw.scanned)) : null
+  const range = parseRange((await searchParams).range)
+  const [totals, history, basis, moved, night, tidy, rows] = await Promise.all([
+    collectionTotals(db),
+    valueHistory(db, range),
+    costBasis(db),
+    movers(db),
+    overnight(db),
+    tidyUp(db),
+    listCollection(db, { sort: "value" }),
+  ])
+  const copies = rows.reduce((sum, row) => sum + row.quantity, 0)
+  const topTen = rows.slice(0, 10).reduce((sum, row) => sum + (row.rowTotalCents ?? 0), 0)
+  const topTenShare = totals.totalCents > 0 && rows.length > 10 ? topTen / totals.totalCents : null
 
   return (
-    <div className="space-y-8">
-      {scanned ? (
-        <p role="status" className="rounded border border-line bg-surface px-3 py-2 text-sm">
-          {scanned}
-        </p>
-      ) : null}
-      <TotalHeader {...totals} />
-      <AddCard />
-      <section aria-label="Your cards" className="space-y-4">
-        <Filters
-          sets={options.sets}
-          variants={options.variants}
-          current={{ set: filters.setId, variant: filters.variant, condition: filters.condition, sort: filters.sort }}
-        />
-        <CollectionList rows={rows} filtered={filtered} renderMenu={(row) => <RowMenu row={row} />} />
-      </section>
+    <div className="space-y-6">
+      <OvernightBar overnight={night} />
+      <ValueCard
+        totalCents={totals.totalCents}
+        changeCents={totals.changeCents}
+        range={range}
+        history={history}
+        basis={basis}
+        copies={copies}
+        topTenShare={topTenShare}
+      />
+      <div className="grid gap-6 md:grid-cols-2">
+        <MoversList movers={moved} />
+        <TidyUpList tidy={tidy} />
+      </div>
     </div>
   )
 }

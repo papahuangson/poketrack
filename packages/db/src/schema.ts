@@ -175,9 +175,18 @@ const scanResults = pgTable(
   ],
 )
 
+// One row per nightly run date: what the collection was worth that night, at market price.
+const valueSnapshots = pgTable("value_snapshots", {
+  date: date("date", { mode: "string" }).primaryKey(),
+  totalCents: integer("total_cents").notNull(),
+  pricedCopies: integer("priced_copies").notNull(),
+  unpricedCopies: integer("unpriced_copies").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+})
+
 const loginFailures = pgTable("login_failures", {
   id: serial("id").primaryKey(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 })
 
-export { cards, collectionItems, jobRuns, loginFailures, priceSnapshots, scanResults, scans, sets, watchlist }
+export { cards, collectionItems, jobRuns, loginFailures, priceSnapshots, scanResults, scans, sets, valueSnapshots, watchlist }

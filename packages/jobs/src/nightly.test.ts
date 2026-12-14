@@ -1,4 +1,4 @@
-import { cards, collectionItems, jobRuns, priceSnapshots, type Db } from "@poketrack/db"
+import { cards, collectionItems, jobRuns, priceSnapshots, valueSnapshots, type Db } from "@poketrack/db"
 import { createTestDb } from "@poketrack/db/testing"
 import { beforeEach, expect, test } from "vitest"
 import { runNightly } from "./nightly"
@@ -87,4 +87,24 @@ test("when the catalog and prices both fail, both errors are recorded", async ()
   provider.fail.getPrices = new Error("prices down")
   const result = await runNightly(db, provider, { ...nas, now: new Date("2026-11-16T08:00:00Z") })
   expect(result).toEqual({ claimed: true, status: "failed", error: "sets down; prices down" })
+})
+
+test("a run records the collection's value for its date, using that night's prices", async () => {
+  await runNightly(db, provider, nas)
+  await db.insert(collectionItems).values({ cardId: "a-1", variant: "normal", quantity: 3 })
+  await runNightly(db, provider, { ...nas, now: new Date("2026-11-16T08:00:00Z") })
+  expect(await db.select().from(valueSnapshots)).toMatchObject([
+    { date: "2026-11-15", totalCents: 0, pricedCopies: 0, unpricedCopies: 0 },
+    { date: "2026-11-16", totalCents: 1230, pricedCopies: 3, unpricedCopies: 0 },
+  ])
+})
+
+test("a price failure still records the value from the last known prices", async () => {
+  await runNightly(db, provider, nas)
+  await db.insert(collectionItems).values({ cardId: "a-1", variant: "normal" })
+  await runNightly(db, provider, { ...nas, now: new Date("2026-11-16T08:00:00Z") })
+  provider.fail.getPrices = new Error("timeout")
+  await runNightly(db, provider, { ...nas, now: new Date("2026-11-17T08:00:00Z") })
+  const [, , third] = await db.select().from(valueSnapshots).orderBy(valueSnapshots.date)
+  expect(third).toMatchObject({ date: "2026-11-17", totalCents: 410, pricedCopies: 1 })
 })

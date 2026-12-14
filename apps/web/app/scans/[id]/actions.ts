@@ -32,8 +32,9 @@ async function commitScanAction(scanId: number): Promise<ActionResult> {
   const cardIds = new Set(review?.slots.flatMap((s) => (s.decision === "confirmed" && s.chosen ? [s.chosen.id] : [])) ?? [])
   await Promise.allSettled([...cardIds].map((id) => priceIfMissing(id)))
   revalidatePath("/")
+  revalidatePath("/collection")
   revalidatePath(`/scans/${scanId}`)
-  redirect(`/?scanned=${scanId}`)
+  redirect(`/collection?scanned=${scanId}`)
 }
 
 export { commitScanAction, updateSlotAction }

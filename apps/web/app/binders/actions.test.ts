@@ -30,7 +30,7 @@ test("a pocket move saves and refreshes the binder and the collection", async ()
     ["NM", 1],
     ["LP", 1],
   ])
-  expect(revalidatePath.mock.calls.map((c) => c[0]).sort()).toEqual(["/", "/binders"])
+  expect(revalidatePath.mock.calls.map((c) => c[0]).sort()).toEqual(["/", "/binders", "/collection"])
 })
 
 test("a stale pocket comes back as a message and changes nothing", async () => {

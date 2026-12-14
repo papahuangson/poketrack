@@ -29,6 +29,13 @@
       "when": 1794865143380,
       "tag": "0003_illegal_quicksilver",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797222324386,
+      "tag": "0004_fresh_madame_masque",
+      "breakpoints": true
     }
   ]
 }

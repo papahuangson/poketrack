@@ -23,14 +23,14 @@ beforeEach(async () => {
 
 test("commit prices each distinct card once, then goes to the collection", async () => {
   const { scanId } = await seedScan(db, { pockets: [{ card: "base1-58" }, { card: "base1-58" }, { card: "sv3pt5-151" }] })
-  await expect(commitScanAction(scanId)).rejects.toMatchObject({ to: `/?scanned=${scanId}` })
+  await expect(commitScanAction(scanId)).rejects.toMatchObject({ to: `/collection?scanned=${scanId}` })
   expect(priceIfMissing.mock.calls.map((c) => c[0]).sort()).toEqual(["base1-58", "sv3pt5-151"])
 })
 
 test("a price failure doesn't undo the add", async () => {
   priceIfMissing.mockRejectedValue(new Error("down"))
   const { scanId } = await seedScan(db, { pockets: [{ card: "base1-58" }] })
-  await expect(commitScanAction(scanId)).rejects.toMatchObject({ to: `/?scanned=${scanId}` })
+  await expect(commitScanAction(scanId)).rejects.toMatchObject({ to: `/collection?scanned=${scanId}` })
 })
 
 test("a validation failure comes back as a message", async () => {
