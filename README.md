@@ -127,6 +127,18 @@ The binder view adds one database migration (`scan_results.removed_at`). Run `pn
 
 Today adds one migration (`value_snapshots`). Run `pnpm db:migrate` against Neon `main` before deploying, then update the NAS (`docker compose pull && docker compose up -d`) so its nightly run saves the total. Until it does, the Vercel backup run saves it only on nights it takes over.
 
+## Watchlist and alerts
+
+**Watchlist** lists cards you want, whether you own them or not. They are priced every night like owned cards.
+
+- Search any card, pick its variant, and optionally set an **Under** price, an **Over** price, or both. Change or clear them on each row.
+- After prices land, the nightly run checks alerts. A target fires on the night the price crosses it, not every night it stays past it.
+- The built-in **big-move** alert fires when a card you own, worth at least $20, moves 5% or more overnight. Change both numbers under **Settings → Alerts**.
+- A **new set** in the catalog is an alert too, with a count of its cards that reprint cards you own.
+- New alerts show on **Today** until you tap **Mark all read**. The last 30 are on the Settings page.
+
+This adds one migration (`alert_rules`, `alert_events`, `app_settings`, and two `watchlist` columns). Migrate and update the NAS as for Today.
+
 ## Done check for Phase 2
 
 Scan 3 real binder pages, including one with holo cards in sleeves. Each page should need **2 or fewer corrections**: a pocket where you picked a different card, rejected a card that was there, or had to search for it.

@@ -1,3 +1,5 @@
+export { ALERT_SETTINGS_KEY, checkAlerts, DEFAULT_ALERT_SETTINGS, readAlertSettings } from "./alerts"
+export type { AlertSettings } from "./alerts"
 export { syncCatalog, upsertCards } from "./catalog-sync"
 export { NIGHTLY_JOB, runNightly } from "./nightly"
 export type { NightlyResult } from "./nightly"

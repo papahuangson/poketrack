@@ -1,4 +1,4 @@
-import { cards, collectionItems, jobRuns, priceSnapshots, valueSnapshots, type Db } from "@poketrack/db"
+import { alertEvents, cards, collectionItems, jobRuns, priceSnapshots, valueSnapshots, type Db } from "@poketrack/db"
 import { createTestDb } from "@poketrack/db/testing"
 import { beforeEach, expect, test } from "vitest"
 import { runNightly } from "./nightly"
@@ -107,4 +107,16 @@ test("a price failure still records the value from the last known prices", async
   await runNightly(db, provider, { ...nas, now: new Date("2026-11-17T08:00:00Z") })
   const [, , third] = await db.select().from(valueSnapshots).orderBy(valueSnapshots.date)
   expect(third).toMatchObject({ date: "2026-11-17", totalCents: 410, pricedCopies: 1 })
+})
+
+test("a set that appears after the first load becomes a new-set alert", async () => {
+  await runNightly(db, provider, nas)
+  provider.sets.push(makeSet("b"))
+  await runNightly(db, provider, { ...nas, now: new Date("2026-11-16T08:00:00Z") })
+  expect(await db.select().from(alertEvents)).toMatchObject([{ kind: "new_set", setId: "b", runDate: "2026-11-16" }])
+})
+
+test("the first load announces no sets", async () => {
+  await runNightly(db, provider, nas)
+  expect(await db.select().from(alertEvents)).toEqual([])
 })

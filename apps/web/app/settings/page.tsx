@@ -1,3 +1,6 @@
+import { AlertHistory } from "@/components/alerts/alert-list"
+import { AlertSettingsForm } from "@/components/settings/alert-settings-form"
+import { listAlertEvents, readAlertSettings } from "@/lib/alerts"
 import { getDb } from "@/lib/db"
 import { formatDuration, recentRuns, nasBehind } from "@/lib/job-runs"
 
@@ -7,7 +10,8 @@ const RUNNER_NAMES = { nas: "NAS", vercel: "Vercel" } as const
 const STATUS_NAMES = { ok: "OK", failed: "Failed", running: "Running" } as const
 
 export default async function SettingsPage() {
-  const runs = await recentRuns(getDb())
+  const db = getDb()
+  const [runs, alertSettings, history] = await Promise.all([recentRuns(db), readAlertSettings(db), listAlertEvents(db, { limit: 30 })])
   const behind = nasBehind(runs, process.env.VERCEL_GIT_COMMIT_SHA)
 
   return (
@@ -56,6 +60,14 @@ export default async function SettingsPage() {
             </table>
           </div>
         )}
+      </section>
+      <section id="alerts" aria-labelledby="alerts-heading" className="space-y-3">
+        <h2 id="alerts-heading" className="font-display text-xl font-semibold">
+          Alerts
+        </h2>
+        <AlertSettingsForm moveMinCents={alertSettings.moveMinCents} movePercent={alertSettings.movePercent} />
+        <h3 className="font-semibold">Recent alerts</h3>
+        <AlertHistory events={history} />
       </section>
     </div>
   )

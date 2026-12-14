@@ -27,6 +27,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <Link href="/binders" className="no-underline underline-offset-4 hover:underline">
                 Binders
               </Link>
+              <Link href="/watchlist" className="no-underline underline-offset-4 hover:underline">
+                Watchlist
+              </Link>
               <Link href="/scans" className="no-underline underline-offset-4 hover:underline">
                 Scans
               </Link>
