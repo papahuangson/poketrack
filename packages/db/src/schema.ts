@@ -130,6 +130,16 @@ const alertEvents = pgTable(
   ],
 )
 
+// A browser or phone that asked for alert notifications. Removed when the push service says it is gone.
+const pushSubscriptions = pgTable("push_subscriptions", {
+  id: serial("id").primaryKey(),
+  endpoint: text("endpoint").notNull().unique(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  device: text("device"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+})
+
 // Small app-wide settings edited on the Settings page, one JSON value per key.
 const appSettings = pgTable("app_settings", {
   key: text("key").primaryKey(),
@@ -237,4 +247,4 @@ const loginFailures = pgTable("login_failures", {
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
 })
 
-export { alertEvents, alertRules, appSettings, cards, collectionItems, jobRuns, loginFailures, priceSnapshots, scanResults, scans, sets, valueSnapshots, watchlist }
+export { alertEvents, alertRules, appSettings, cards, collectionItems, jobRuns, loginFailures, priceSnapshots, pushSubscriptions, scanResults, scans, sets, valueSnapshots, watchlist }

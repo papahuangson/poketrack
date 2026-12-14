@@ -139,6 +139,18 @@ Today adds one migration (`value_snapshots`). Run `pnpm db:migrate` against Neon
 
 This adds one migration (`alert_rules`, `alert_events`, `app_settings`, and two `watchlist` columns). Migrate and update the NAS as for Today.
 
+## Alert email and push
+
+New alerts go out once a morning as one digest. `/api/cron/notify` runs at 13:00 UTC (7:00 AM Central in winter, 8:00 AM in summer), after both nightly runners. It sends each alert once, and only alerts from the last 3 days, so turning a channel on later doesn't replay old ones. If every channel fails, the alerts wait for the next morning.
+
+Both channels are optional and set on Vercel (Production):
+
+- **Email** uses [Resend](https://resend.com). Set `RESEND_API_KEY` and `ALERT_EMAIL_TO`. Without a verified domain, leave `ALERT_EMAIL_FROM` empty. Resend's test sender then delivers only to the address your Resend account uses.
+- **Push** needs a VAPID key pair. Run `npx web-push generate-vapid-keys` once and set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` and `VAPID_SUBJECT` (for example `mailto:you@example.com`). Then open **Settings → Alerts** on each device and tap **Turn on for this device**. On an iPhone, first add Poketrack to the Home Screen with Share → Add to Home Screen and open it from there.
+- Set `APP_URL` to the production address so emails link back to the app.
+
+**Send a test** on the Settings page tries both channels right away. This adds one migration (`push_subscriptions`).
+
 ## Card pages
 
 Every card has a page at `/cards/<card id>`, owned or not. Open one from a card name on Today, Collection, Watchlist or an alert, or with **Full page** in a binder card's panel.
